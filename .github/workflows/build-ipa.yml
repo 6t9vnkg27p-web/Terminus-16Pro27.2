@@ -1,0 +1,36 @@
+name: Build Terminus IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Build unsigned archive
+        run: |
+          set -euo pipefail
+          xcodebuild archive -project Terminus.xcodeproj -scheme Terminus -configuration Release -sdk iphoneos -archivePath "$RUNNER_TEMP/Terminus.xcarchive" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/Payload" "$RUNNER_TEMP/Terminus-unsigned.ipa"
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$RUNNER_TEMP/Terminus.xcarchive/Products/Applications/Terminus.app" "$RUNNER_TEMP/Payload/"
+          cd "$RUNNER_TEMP"
+          /usr/bin/zip -qry Terminus-unsigned.ipa Payload
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Terminus-unsigned-ipa
+          path: ${{ runner.temp }}/Terminus-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
