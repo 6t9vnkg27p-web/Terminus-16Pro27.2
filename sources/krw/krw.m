@@ -1140,16 +1140,13 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     if (_logger) _logger(line ?: @"");
     if (!_bulkReadBufferedLogging && !_bootstrapBufferedLogging) {
         DurableAppendLine(self.reportURL,
-                          [entry stringByAppendingString:@"
-"]);
+                          [entry stringByAppendingString:@"\n"]);
     }
 }
 
 - (BOOL)flushTranscriptDurably {
-    NSString *text = [[_transcript componentsJoinedByString:@"
-"]
-        stringByAppendingString:@"
-"];
+    NSString *text = [[_transcript componentsJoinedByString:@"\n"]
+        stringByAppendingString:@"\n"];
     NSData *data = [text dataUsingEncoding:NSUTF8StringEncoding];
     return data && DurableWriteData(self.reportURL, data);
 }
