@@ -1,4 +1,4 @@
-name: Build Terminus IPA
+name: Build Terminus iOS 27 IPA
 
 on:
   workflow_dispatch:
@@ -11,26 +11,37 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Select Xcode
+
+      - name: Select Xcode 27.2
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
-      - name: Build unsigned archive
+          xcode-version: '27.2'
+
+      - name: Verify iOS 27 toolchain
         run: |
           set -euo pipefail
-          xcodebuild archive -project Terminus.xcodeproj -scheme Terminus -configuration Release -sdk iphoneos -archivePath "$RUNNER_TEMP/Terminus.xcarchive" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          xcodebuild -version
+          test -d "$(xcrun --sdk iphoneos --show-sdk-path)"
+          xcrun --sdk iphoneos --show-sdk-version | grep -E '^27\.'
+
+      - name: Build unsigned iOS 27 archive
+        run: |
+          set -euo pipefail
+          xcodebuild archive             -project Terminus.xcodeproj             -scheme Terminus             -configuration Release             -sdk iphoneos             -destination 'generic/platform=iOS'             -archivePath "$RUNNER_TEMP/Terminus.xcarchive"             IPHONEOS_DEPLOYMENT_TARGET=27.0             CODE_SIGNING_ALLOWED=NO             CODE_SIGNING_REQUIRED=NO             CODE_SIGN_IDENTITY=""
+
       - name: Package IPA
         run: |
           set -euo pipefail
-          rm -rf "$RUNNER_TEMP/Payload" "$RUNNER_TEMP/Terminus-unsigned.ipa"
+          rm -rf "$RUNNER_TEMP/Payload" "$RUNNER_TEMP/Terminus-iOS27-unsigned.ipa"
           mkdir -p "$RUNNER_TEMP/Payload"
           cp -R "$RUNNER_TEMP/Terminus.xcarchive/Products/Applications/Terminus.app" "$RUNNER_TEMP/Payload/"
           cd "$RUNNER_TEMP"
-          /usr/bin/zip -qry Terminus-unsigned.ipa Payload
+          /usr/bin/zip -qry Terminus-iOS27-unsigned.ipa Payload
+
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Terminus-unsigned-ipa
-          path: ${{ runner.temp }}/Terminus-unsigned.ipa
+          name: Terminus-iOS27-unsigned-ipa
+          path: ${{ runner.temp }}/Terminus-iOS27-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
