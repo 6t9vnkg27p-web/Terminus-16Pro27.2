@@ -7,7 +7,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [main, support/iphone16-ios27.0.1]
+    branches: [main, support/iphone16pro-ios27.2]
 
 permissions:
   contents: write
@@ -34,7 +34,7 @@ jobs:
       - name: Build IPA for iOS 27 runtime
         run: |
           set -euo pipefail
-          xcodebuild archive             -project Terminus.xcodeproj             -scheme Terminus             -configuration Release             -sdk iphoneos             -destination 'generic/platform=iOS'             -archivePath "$RUNNER_TEMP/Terminus.xcarchive"             IPHONEOS_DEPLOYMENT_TARGET=26.0             CODE_SIGNING_ALLOWED=NO             CODE_SIGNING_REQUIRED=NO             CODE_SIGN_IDENTITY=""             ARCHS=arm64e             ONLY_ACTIVE_ARCH=NO
+          xcodebuild archive -project Terminus.xcodeproj -scheme Terminus -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Terminus.xcarchive" IPHONEOS_DEPLOYMENT_TARGET=26.0 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" ARCHS=arm64e ONLY_ACTIVE_ARCH=NO
 
       - name: Package IPA
         run: |
@@ -53,25 +53,21 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Publish iPhone 16 release
+      - name: Publish iPhone 16 Pro release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ios27.0.1-iphone16
-          name: Terminus iOS 27.0.1 — iPhone 16
+          tag_name: ios27.2-iphone16pro
+          name: Terminus iOS 27.2 — iPhone 16 Pro
           target_commitish: ${{ github.sha }}
           body: |
-            Runtime-validated Terminus build for iPhone 16 (iPhone17,3) on iOS 27.0.1 (24A446).
-
-            Device validation:
-            - hwx_subtype=9
-            - KRW PROOF PASS
-            - KRW_API PROBE PASS
-            - Kernel I/O conformance passed
+            Testing build for iPhone 16 Pro (iPhone17,1) on iOS 27.2 (24B119).
+            Not yet runtime-validated.
 
             IPA is unsigned for SideStore installation.
           files: ${{ runner.temp }}/Terminus-iOS27-runtime-unsigned.ipa
           fail_on_unmatched_files: true
           make_latest: true
+          prerelease: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
