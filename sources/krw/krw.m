@@ -1195,7 +1195,8 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     uint32_t sourceSubtype = Read32(data, 8);
     if (Read32(data, 0) != 0xbeefface || Read32(data, 4) != 0x80 ||
         !_profile->hwxCPUSubtype ||
-        (sourceSubtype != 7 && sourceSubtype != _profile->hwxCPUSubtype)) {
+        (sourceSubtype != 3 && sourceSubtype != 7 && sourceSubtype != 11 &&
+         sourceSubtype != _profile->hwxCPUSubtype)) {
         [self fail:[NSString stringWithFormat:@"template %@ header mismatch", name]
               code:10 error:error];
         return nil;
@@ -2469,7 +2470,14 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     [self emit:[NSString stringWithFormat:@"zero64 begin target=%@", Hex64(address)]];
     KRWModelLoadResult *result = [_transport loadModelData:model
         tag:[NSString stringWithFormat:@"zero-%016llx", address] error:error];
-    if (!result) return [self fail:@"zero64 transport failure" code:25 error:error];
+    if (!result) {
+        NSString *transportError = error && *error ?
+            ((*error).localizedDescription ?: (*error).description) :
+            @"unknown transport error";
+        return [self fail:[NSString stringWithFormat:
+            @"zero64 transport failure: %@", transportError]
+                         code:25 error:error];
+    }
     // The native H12 runtime graph is structurally complete, so the parser
     // returns a live program after processing the malicious PlanarMap pair.
     // Pin that completion shape as tightly as the legacy post-store reject:
@@ -2567,7 +2575,14 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     KRWModelLoadResult *result = [_transport loadModelData:model
         tag:maxTag
         error:error];
-    if (!result) return [self fail:@"write64_max transport failure" code:27 error:error];
+    if (!result) {
+        NSString *transportError = error && *error ?
+            ((*error).localizedDescription ?: (*error).description) :
+            @"unknown transport error";
+        return [self fail:[NSString stringWithFormat:
+            @"write64_max transport failure: %@", transportError]
+                         code:27 error:error];
+    }
     BOOL h18Completed = _profile->zeroMapCount == 2 &&
         !result.exceptionRaised && result.loaded && result.programHandle != 0 &&
         result.numInputs == 7 && result.numOutputs == 1;
