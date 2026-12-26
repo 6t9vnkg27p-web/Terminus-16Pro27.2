@@ -1,5 +1,9 @@
 name: Build Terminus iOS 27 IPA
 
+concurrency:
+  group: terminus-ios27-ipa
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
@@ -7,7 +11,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-26-xlarge
     steps:
       - name: Checkout
         uses: actions/checkout@v4
