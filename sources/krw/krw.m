@@ -114,7 +114,16 @@ static const NSUInteger kMaxWriteValueLowOffsets[3] = {
     0x6aa8, 0x5cc8, 0x4ca0,
 };
 
-// Xcode 26 headers expose a newer host_statistics64 typedef than the\n// fixed 24B156 target layout used by the carrier. Keep the target's raw\n// 104-word buffer independent of the SDK typedef so the same exact-layout\n// code can be compiled with the macOS 26/Xcode 26.4 toolchain.\ntypedef struct {\n    uint32_t words[0x68];\n} TerminusVMStatistics64Data;\n#define TERMINUS_TERMINUS_HOST_VM_INFO64_COUNT 0x68U\n\n_Static_assert(sizeof(TerminusVMStatistics64Data) == 0x1a0,
+// Xcode 26 headers expose a newer host_statistics64 typedef than the
+// fixed 24B156 target layout used by the carrier. Keep the target's raw
+// 104-word buffer independent of the SDK typedef so the same exact-layout
+// code can be compiled with the macOS 26/Xcode 26.4 toolchain.
+typedef struct {
+    uint32_t words[0x68];
+} TerminusVMStatistics64Data;
+#define TERMINUS_HOST_VM_INFO64_COUNT 0x68U
+
+_Static_assert(sizeof(TerminusVMStatistics64Data) == 0x1a0,
                "24B156 HOST_VM_INFO64 layout changed");
 _Static_assert(TERMINUS_HOST_VM_INFO64_COUNT == 0x68,
                "24B156 HOST_VM_INFO64 count changed");
@@ -1131,13 +1140,16 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     if (_logger) _logger(line ?: @"");
     if (!_bulkReadBufferedLogging && !_bootstrapBufferedLogging) {
         DurableAppendLine(self.reportURL,
-                          [entry stringByAppendingString:@"\n"]);
+                          [entry stringByAppendingString:@"
+"]);
     }
 }
 
 - (BOOL)flushTranscriptDurably {
-    NSString *text = [[_transcript componentsJoinedByString:@"\n"]
-        stringByAppendingString:@"\n"];
+    NSString *text = [[_transcript componentsJoinedByString:@"
+"]
+        stringByAppendingString:@"
+"];
     NSData *data = [text dataUsingEncoding:NSUTF8StringEncoding];
     return data && DurableWriteData(self.reportURL, data);
 }
