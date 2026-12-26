@@ -3,8 +3,8 @@
 Terminus is an Apple Neural Engine kernel read/write primitive supporting iOS
 27.0 through 27.2.1. It uses exact machine/build profiles to resolve KASLR,
 prepare the required ANE models and expose serialized kernel buffer I/O, and
-has been tested on A13 through A20 Pro, from iPhone 11 through iPhone Duo. iOS
-26.x and iOS 18.x are not susceptible to this bug.
+has been tested on the device/build pairs listed below. iOS 26.x and iOS 18.x
+are not susceptible to this bug.
 
 The repository also includes a demo that uses Terminus to demonstrate
 RemoteCall access to and interaction with SpringBoard.
@@ -49,7 +49,7 @@ and releases both file descriptors and the locked app page. Five earlier
 physical-device runs passed 50,000 reads and 2,500 write-and-restore cycles
 in total, with no reported operation or cleanup failure. These five runs do
 not measure long-term reliability. The iPhone SE socket route uses addresses
-verified in its exact kernelcache. It still needs a run on iPhone SE hardware.
+verified in its exact kernelcache.
 
 ### How the stable carrier works
 
@@ -69,11 +69,7 @@ closes the sockets, and unlocks and unmaps the page.
 
 `Demo` contains a SpringBoard remote-call demonstration built on
 Terminus. It installs an animated overlay that remains active after Demo exits.
-The current routes support iPhone SE (2nd generation) on iOS 27.2.1
-(`24B156`) and iPhone Duo on iOS 27.1 (`24A94425`, `arm64e.x1`).
-
-Every other machine/build pair fails before initialization. Reboot before
-retrying if `Documents/bulk_session.open` survives a run.
+Reboot before retrying if `Documents/bulk_session.open` survives a run.
 
 ## KASLR slide recovery
 
@@ -99,6 +95,18 @@ stops returning pages.
 ## Device support
 
 Support is tied to an exact device and OS build, not an iOS version alone.
+Terminus has been tested on these device/build pairs:
+
+| Device | iOS version | Build |
+| --- | --- | --- |
+| iPad mini (A17 Pro, `iPad16,1`) | 27.2.1 | `24B156` |
+| iPhone 11 (`iPhone12,1`) | 27.2.1 | `24B156` |
+| iPhone 11 Pro (`iPhone12,3`) | 27.2.1 | `24B156` |
+| iPhone SE (2nd generation, `iPhone12,8`) | 27.0.1 | `24A446` |
+| iPhone SE (2nd generation, `iPhone12,8`) | 27.2.1 | `24B156` |
+| iPhone 18 Pro (`iPhone19,2`) | 27.0.1 | `24A446` |
+| iPhone Duo (`iPhone19,4`) | 27.1 | `24A94425` |
+
 Bringing up a target means deriving its kernel addresses, scratch and copyout
 layout, ANE subtype and plane geometry, then adapting native HWX carriers and
 validating their reads, writes and cleanup on hardware. Derivation records are
