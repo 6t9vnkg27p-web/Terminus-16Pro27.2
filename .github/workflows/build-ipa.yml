@@ -16,7 +16,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Select Xcode 27
+      - name: Select Xcode 26.4
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: '26.4'
@@ -26,7 +26,7 @@ jobs:
           set -euo pipefail
           xcodebuild -version
           test -d "$(xcrun --sdk iphoneos --show-sdk-path)"
-          xcrun --sdk iphoneos --show-sdk-version | grep -E '^27\.'
+          xcrun --sdk iphoneos --show-sdk-version | grep -E '^26\.'
 
       - name: Build IPA for iOS 27 runtime
         run: |
@@ -40,12 +40,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/Payload"
           cp -R "$RUNNER_TEMP/Terminus.xcarchive/Products/Applications/Terminus.app" "$RUNNER_TEMP/Payload/"
           cd "$RUNNER_TEMP"
-          /usr/bin/zip -qry Terminus-iOS27-unsigned.ipa Payload
+          /usr/bin/zip -qry Terminus-iOS27-runtime-unsigned.ipa Payload
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: Terminus-iOS27-runtime-unsigned-ipa
-          path: ${{ runner.temp }}/Terminus-iOS27-unsigned.ipa
+          path: ${{ runner.temp }}/Terminus-iOS27-runtime-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
